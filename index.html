@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title></title>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Нотатки</h1>
+
+    <center><textarea id="input"></textarea></center>
+    <button onclick="addNote()">Додати</button>
+
+    <div id="list"></div>
+</div>
+
+<script>
+
+    
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+function save() {
+    localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+function getTime() {
+    return new Date().toLocaleString("uk-UA");
+}
+
+function render() {
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    notes.forEach((n, i) => {
+        const div = document.createElement("div");
+        div.className = "note";
+
+        div.innerHTML = `
+            <button onclick="del(${i})">🗑</button>
+            <button onclick="edit(${i})">✏️</button>
+
+            <div id="text-${i}" 
+                class="text ${n.editing ? 'hidden' : ''} ${n.done ? 'done' : ''}"
+                onclick="toggle(${i})">
+                ${n.text}
+            </div>
+
+            <input id="input-${i}" class="edit-input ${n.editing ? '' : 'hidden'}"
+                   value="${n.text}">
+
+            <button class="save-btn ${n.editing ? '' : 'hidden'}"
+                    onclick="saveEdit(${i})">
+                💾
+            </button>
+
+            <div class="time">🕒 ${n.time}</div>
+        `;
+
+        list.appendChild(div);
+    });
+}
+
+function addNote() {
+    const input = document.getElementById("input");
+
+    if (!input.value.trim()) return;
+
+    notes.push({
+        text: input.value,
+        done: false,
+        time: getTime(),
+        editing: false
+    });
+
+    input.value = "";
+    save();
+    render();
+}
+
+function del(i) {
+    notes.splice(i, 1);
+    save();
+    render();
+}
+
+function toggle(i) {
+    notes[i].done = !notes[i].done;
+    save();
+    render();
+}
+
+function edit(i) {
+    notes[i].editing = true;
+    render();
+}
+
+function saveEdit(i) {
+    const input = document.getElementById(`input-${i}`);
+    const value = input.value.trim();
+
+    if (value) {
+        notes[i].text = value;
+        notes[i].time = getTime();
+    }
+
+    notes[i].editing = false;
+    save();
+    render();
+}
+
+
+
+render();
+</script>
+    <script
+      src="https://use.fontawesome.com/releases/v5.15.4/js/all.js"
+      integrity="sha384-rOA1PnstxnOBLzCLMcre8ybwbTmemjzdNlILg8O7z1lUkLXozs4DHonlDtnE7fpc"
+      crossorigin="anonymous"
+    ></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
